@@ -1,0 +1,536 @@
+Index: proekt.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import json, os, tkinter as tk, random, math\r\nfrom tkinter import messagebox\r\nimport threading\r\nimport sys\r\nimport time\r\n\r\n\r\nclass ClickBait:\r\n    def __init__(self):\r\n        self.root = tk.Tk()\r\n        self.root.title(\"ClickBait\")\r\n        self.root.attributes('-fullscreen', True)\r\n\r\n        self.music_playing = True\r\n        self.music_thread = None\r\n        self.stop_flag = threading.Event()\r\n\r\n        self.base_dir = os.path.dirname(os.path.abspath(__file__))\r\n        self.music_dir = os.path.join(self.base_dir, \"assets\", \"music\")\r\n        os.makedirs(self.music_dir, exist_ok=True)\r\n\r\n        self.canvas = tk.Canvas(self.root, bg='black')\r\n        self.canvas.pack(fill=tk.BOTH, expand=True)\r\n\r\n        self.users_file = \"users.json\"\r\n        self.stars, self.particles = [], []\r\n        self.current_user = None\r\n        self.buttons = []\r\n\r\n        self.load_music()\r\n        self.create_stars()\r\n        self.show_register()\r\n        self.animate()\r\n        self.root.mainloop()\r\n\r\n    def load_music(self):\r\n        self.music_file = None\r\n        for name in [\"bg_music.wav\", \"music.wav\", \"bg_music.mp3\"]:\r\n            path = os.path.join(self.music_dir, name)\r\n            if os.path.exists(path):\r\n                self.music_file = path\r\n                self.start_music()\r\n                return\r\n        print(\"Добавьте bg_music.wav в assets/music/\")\r\n\r\n    def start_music(self):\r\n        if self.music_thread and self.music_thread.is_alive():\r\n            self.stop_flag.set()\r\n            time.sleep(0.1)\r\n\r\n        self.stop_flag.clear()\r\n        if self.music_playing:\r\n            self.music_thread = threading.Thread(target=self.music_loop, daemon=True)\r\n            self.music_thread.start()\r\n\r\n    def music_loop(self):\r\n        if not self.music_file or not self.music_playing:\r\n            return\r\n\r\n        try:\r\n            if sys.platform == \"win32\":\r\n                import winsound\r\n                winsound.PlaySound(self.music_file,\r\n                                   winsound.SND_FILENAME | winsound.SND_LOOP | winsound.SND_ASYNC)\r\n                while not self.stop_flag.is_set():\r\n                    time.sleep(0.1)\r\n        except:\r\n            pass\r\n\r\n    def toggle_music(self):\r\n        self.music_playing = not self.music_playing\r\n        if self.music_playing:\r\n            self.start_music()\r\n        else:\r\n            self.stop_flag.set()\r\n            if sys.platform == \"win32\":\r\n                try:\r\n                    import winsound\r\n                    winsound.PlaySound(None, winsound.SND_PURGE)\r\n                except:\r\n                    pass\r\n\r\n    def create_stars(self):\r\n        w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()\r\n        for _ in range(35):\r\n            x = random.randint(0, w)\r\n            y = random.randint(-h, h)\r\n            self.add_star(x, y)\r\n\r\n    def add_star(self, x=None, y=None):\r\n        w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()\r\n        x = x or random.randint(0, w)\r\n        y = y or random.randint(-h, h)\r\n        size = random.randint(8, 15)\r\n        speed = random.uniform(2, 4)\r\n        rotation = random.uniform(0, 2 * math.pi)\r\n\r\n        points = []\r\n        for i in range(5):\r\n            angle = rotation + math.pi / 2 + i * 2 * math.pi / 5\r\n            points.extend([x + size * math.cos(angle), y + size * math.sin(angle)])\r\n            angle += math.pi / 5\r\n            points.extend([x + size / 2 * math.cos(angle), y + size / 2 * math.sin(angle)])\r\n\r\n        star_id = self.canvas.create_polygon(points, fill='white', outline='', tags='star')\r\n        trail_len = random.randint(10, 20)\r\n        trail_id = self.canvas.create_line(x, y, x, y - trail_len, fill='white', width=5, tags='star', stipple='gray50')\r\n\r\n        self.stars.append({\r\n            'id': star_id, 'trail': trail_id, 'x': x, 'y': y, 'size': size, 'speed': speed,\r\n            'trail_length': trail_len, 'rotation': rotation, 'rotation_speed': random.uniform(-0.05, 0.05)\r\n        })\r\n\r\n    def explode_star(self, star):\r\n        \"\"\"Взрыв звезды с частицами\"\"\"\r\n        # Создаём частицы при взрыве\r\n        for _ in range(12):\r\n            angle = random.uniform(0, 2 * math.pi)\r\n            speed = random.uniform(1, 3)\r\n            size = random.randint(2, 5)\r\n            dx, dy = math.cos(angle) * speed, math.sin(angle) * speed\r\n\r\n            particle = self.canvas.create_oval(\r\n                star['x'], star['y'], star['x'] + size, star['y'] + size,\r\n                fill=random.choice(['white', '#ffffaa', '#ffaaaa']), outline='', tags='particle'\r\n            )\r\n            self.particles.append({\r\n                'id': particle, 'x': star['x'], 'y': star['y'],\r\n                'dx': dx, 'dy': dy, 'life': random.randint(20, 40), 'size': size\r\n            })\r\n\r\n        # Удаляем звезду\r\n        self.canvas.delete(star['id'])\r\n        self.canvas.delete(star['trail'])\r\n        self.stars.remove(star)\r\n\r\n        # Создаём новую звезду сверху\r\n        w = self.root.winfo_screenwidth()\r\n        self.add_star(random.randint(0, w), random.randint(-100, -30))\r\n\r\n    def update_star(self, star):\r\n        star['y'] += star['speed']\r\n        star['rotation'] += star['rotation_speed']\r\n\r\n        self.canvas.coords(star['trail'], star['x'], star['y'], star['x'], star['y'] - star['trail_length'])\r\n\r\n        points = []\r\n        for i in range(5):\r\n            angle = star['rotation'] + math.pi / 2 + i * 2 * math.pi / 5\r\n            points.extend([star['x'] + star['size'] * math.cos(angle), star['y'] + star['size'] * math.sin(angle)])\r\n            angle += math.pi / 5\r\n            points.extend(\r\n                [star['x'] + star['size'] / 2 * math.cos(angle), star['y'] + star['size'] / 2 * math.sin(angle)])\r\n\r\n        self.canvas.coords(star['id'], *points)\r\n\r\n        # Взрыв когда звезда близко к низу экрана\r\n        if star['y'] > self.root.winfo_screenheight() - 30:  # Ближе к низу\r\n            self.explode_star(star)\r\n\r\n    def animate(self):\r\n        for star in self.stars[:]:\r\n            self.update_star(star)\r\n\r\n        for p in self.particles[:]:\r\n            p['x'] += p['dx']\r\n            p['y'] += p['dy']\r\n            p['life'] -= 1\r\n            self.canvas.move(p['id'], p['dx'], p['dy'])\r\n\r\n            if p['life'] % 5 == 0:\r\n                p['size'] = max(1, p['size'] - 1)\r\n                self.canvas.coords(p['id'], p['x'], p['y'], p['x'] + p['size'], p['y'] + p['size'])\r\n\r\n            if p['life'] <= 0:\r\n                self.canvas.delete(p['id'])\r\n                self.particles.remove(p)\r\n\r\n        self.root.after(30, self.animate)\r\n\r\n    def clear_ui(self):\r\n        for item in self.canvas.find_withtag('ui'):\r\n            self.canvas.delete(item)\r\n\r\n    def clear_buttons(self):\r\n        for btn in self.buttons:\r\n            try:\r\n                btn.destroy()\r\n            except:\r\n                pass\r\n        self.buttons = []\r\n\r\n    def show_register(self):\r\n        self.clear_ui()\r\n        self.clear_buttons()\r\n\r\n        w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()\r\n        cy = h // 2\r\n\r\n        self.canvas.create_text(w // 2 - 70, cy - 100, text='Click', font=('Arial', 48, 'bold'), fill='white',\r\n                                tags='ui')\r\n        self.canvas.create_text(w // 2 + 50, cy - 100, text='Bait', font=('Arial', 48, 'bold'), fill='red', tags='ui')\r\n        self.canvas.create_text(w // 2, cy - 20, text='Введите ник:', font=('Arial', 20), fill='white', tags='ui')\r\n\r\n        self.nick_entry = tk.Entry(self.root, font=('Arial', 16), justify='center', bg='#222', fg='white', bd=0)\r\n        self.nick_entry.place(relx=0.5, y=cy + 20, anchor='center', width=300, height=40)\r\n        self.nick_entry.focus()\r\n\r\n        btn = tk.Button(self.root, text='Войти', font=('Arial', 14, 'bold'), bg='#666', fg='white', bd=2,\r\n                        command=self.enter_game)\r\n        btn.place(relx=0.5, y=cy + 90, anchor='center', width=200, height=50)\r\n        self.buttons.append(btn)\r\n\r\n        self.nick_entry.bind('<Return>', lambda e: self.enter_game())\r\n\r\n    def enter_game(self):\r\n        if nick := self.nick_entry.get().strip():\r\n            try:\r\n                users = json.load(open(self.users_file)) if os.path.exists(self.users_file) else {}\r\n                users[nick] = users.get(nick, {'score': 0, 'games': 0})\r\n                json.dump(users, open(self.users_file, 'w'), indent=2)\r\n                self.current_user = nick\r\n\r\n                # УДАЛЯЕМ поле ввода и кнопку \"Войти\"\r\n                self.nick_entry.destroy()\r\n                self.show_menu()\r\n\r\n            except:\r\n                json.dump({nick: {'score': 0, 'games': 0}}, open(self.users_file, 'w'), indent=2)\r\n                self.current_user = nick\r\n                self.nick_entry.destroy()\r\n                self.show_menu()\r\n\r\n    def show_menu(self):\r\n        self.clear_ui()\r\n        self.clear_buttons()\r\n\r\n        w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()\r\n        cy = h // 2\r\n\r\n        self.canvas.create_text(w // 2 - 70, cy - 150, text='Click', font=('Arial', 48, 'bold'), fill='white',\r\n                                tags='ui')\r\n        self.canvas.create_text(w // 2 + 50, cy - 150, text='Bait', font=('Arial', 48, 'bold'), fill='red', tags='ui')\r\n        self.canvas.create_text(w // 2, cy - 70, text=f'Игрок: {self.current_user}', font=('Arial', 20), fill='yellow',\r\n                                tags='ui')\r\n\r\n        btn_y = cy + 10\r\n\r\n        btn = tk.Button(self.root, text='\uD83C\uDFAE Играть', bg='#666', fg='white', bd=2, font=('Arial', 16),\r\n                        command=self.show_game_info, width=15, height=2)\r\n        btn.place(relx=0.35, y=btn_y, anchor='center')\r\n        self.buttons.append(btn)\r\n\r\n        btn = tk.Button(self.root, text='\uD83C\uDFB5 Музыка', bg='#666', fg='white', bd=2, font=('Arial', 16),\r\n                        command=self.open_music_settings, width=15, height=2)\r\n        btn.place(relx=0.65, y=btn_y, anchor='center')\r\n        self.buttons.append(btn)\r\n\r\n        btn = tk.Button(self.root, text='Выход', bg='#666', fg='white', bd=2, font=('Arial', 12),\r\n                        command=self.root.destroy, width=10, height=1)\r\n        btn.place(relx=0.5, y=cy + 100, anchor='center')\r\n        self.buttons.append(btn)\r\n\r\n    def show_game_info(self):\r\n        messagebox.showinfo('Игра', 'Игра в разработке!')\r\n\r\n    def open_music_settings(self):\r\n        self.clear_ui()\r\n        self.clear_buttons()\r\n\r\n        w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()\r\n        cy = h // 2\r\n\r\n        self.canvas.create_text(w // 2, cy - 150, text='Музыка', font=('Arial', 36, 'bold'), fill='white', tags='ui')\r\n\r\n        music_text = '\uD83D\uDD07 Выключить музыку' if self.music_playing else '\uD83D\uDD08 Включить музыку'\r\n        btn = tk.Button(self.root, text=music_text, bg='#666', fg='white', bd=2,\r\n                        font=('Arial', 16), command=self.toggle_music_and_refresh, width=25, height=2)\r\n        btn.place(relx=0.5, y=cy - 70, anchor='center')\r\n        self.buttons.append(btn)\r\n\r\n        btn = tk.Button(self.root, text='← Назад', bg='#666', fg='white', bd=2,\r\n                        font=('Arial', 12), command=self.show_menu, width=10, height=1)\r\n        btn.place(relx=0.5, y=cy + 120, anchor='center')\r\n        self.buttons.append(btn)\r\n\r\n    def toggle_music_and_refresh(self):\r\n        self.toggle_music()\r\n        self.open_music_settings()\r\n\r\n\r\nif __name__ == \"__main__\":\r\n    ClickBait()
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/proekt.py b/proekt.py
+--- a/proekt.py	(revision b99a5db11d1efb8b33956ffcfa6f8a39c4a2ab73)
++++ b/proekt.py	(date 1769460015054)
+@@ -1,9 +1,370 @@
+-import json, os, tkinter as tk, random, math
+-from tkinter import messagebox
++import json
++import os
++import tkinter as tk
++import random
++import math
+ import threading
+ import sys
+ import time
+ 
++try:
++    import arcade
++except ImportError:
++    print("Установите arcade: pip install arcade")
++    sys.exit(1)
++
++SCREEN_WIDTH = 1920
++SCREEN_HEIGHT = 1080
++TILE_SCALING = 0.5
++PLAYER_MOVEMENT_SPEED = 5
++GRAVITY = 1.0
++CHARACTER_SCALING = 4.0
++
++menu_music_playing = False
++menu_music_thread = None
++menu_stop_flag = threading.Event()
++
++
++class GameView(arcade.Window):
++    def __init__(self, player_name):
++        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, "ClickBait Game", fullscreen=True)
++        self.player_name = player_name
++        self.score = 0
++        self.paused = False
++        self.music_playing = True
++        self.current_animation = "idle"
++        self.animation_frame = 0
++        self.animation_timer = 0
++        self.base_dir = os.path.dirname(os.path.abspath(__file__))
++        self.background_layers = []
++        self.score_text = None
++        self.pause_selection = 0
++        self.mouse_x = 0
++        self.mouse_y = 0
++
++        self.pause_title = arcade.Text(
++            "ПАУЗА", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 80,
++            arcade.color.WHITE, 48, anchor_x="center", bold=True
++        )
++        self.settings_text = arcade.Text(
++            "🎵 Музыка: ВКЛ", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 10,
++            arcade.color.YELLOW, 32, anchor_x="center", anchor_y="center", bold=True
++        )
++        self.exit_text = arcade.Text(
++            "🚪 Выход в меню", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 70,
++            arcade.color.WHITE, 32, anchor_x="center", anchor_y="center", bold=True
++        )
++
++        arcade.set_background_color(arcade.csscolor.DARK_SLATE_BLUE)
++
++    def setup(self):
++        bg_dir = os.path.join(self.base_dir, "assets", "backgrounds")
++        background_files = ["layer1.png", "layer2.png", "layer3.png", "layer4.png"]
++
++        for i, filename in enumerate(background_files):
++            path = os.path.join(bg_dir, filename)
++            if os.path.exists(path):
++                texture = arcade.load_texture(path)
++                speed = 0.1 + i * 0.2
++                scale_x = SCREEN_WIDTH / texture.width
++                scale_y = SCREEN_HEIGHT / texture.height
++                scale = max(scale_x, scale_y)
++
++                self.background_layers.append({
++                    'texture': texture,
++                    'speed': speed,
++                    'scale': scale,
++                    'width': texture.width * scale,
++                    'height': texture.height * scale
++                })
++
++        sprite_sheet_path = os.path.join(self.base_dir, "assets", "sprites", "characters.png")
++        if not os.path.exists(sprite_sheet_path):
++            sys.exit(1)
++
++        full_texture = arcade.load_texture(sprite_sheet_path)
++        frame_width = 16
++        frame_height = 16
++        columns = full_texture.width // frame_width
++        rows = full_texture.height // frame_height
++
++        texture_list = []
++        for row in range(rows):
++            for col in range(columns):
++                x = col * frame_width
++                y = row * frame_height
++                try:
++                    cropped = full_texture.crop(x, y, frame_width, frame_height)
++                    texture_list.append(cropped)
++                except:
++                    pass
++
++        if not texture_list:
++            sys.exit(1)
++
++        self.animations = {
++            "idle": [texture_list[0]],
++            "walk": texture_list[0:min(4, len(texture_list))],
++            "jump": texture_list[4:min(8, len(texture_list))] if len(texture_list) > 4 else [texture_list[0]],
++            "slash": texture_list[10:min(13, len(texture_list))] if len(texture_list) > 10 else [texture_list[0]],
++            "run": texture_list[14:min(18, len(texture_list))] if len(texture_list) > 14 else [texture_list[0]],
++            "climb": texture_list[18:min(22, len(texture_list))] if len(texture_list) > 18 else [texture_list[0]]
++        }
++
++        self.player_list = arcade.SpriteList()
++        self.wall_list = arcade.SpriteList(use_spatial_hash=True)
++
++        self.player = arcade.Sprite(self.animations["idle"][0], scale=CHARACTER_SCALING)
++        self.player.center_x = 128
++        self.player.center_y = 128
++        self.player_list.append(self.player)
++
++        for x in range(0, 3000, 64):
++            wall = arcade.Sprite(":resources:images/tiles/grassMid.png", scale=TILE_SCALING)
++            wall.center_x = x
++            wall.center_y = 64
++            self.wall_list.append(wall)
++
++        platform_coords = [
++            [512, 160], [768, 160], [1024, 214], [1280, 268],
++            [1536, 214], [1792, 322], [2048, 268], [2304, 376], [2560, 322]
++        ]
++        for x, y in platform_coords:
++            wall = arcade.Sprite(":resources:images/tiles/stoneHalf.png", scale=TILE_SCALING)
++            wall.center_x = x
++            wall.center_y = y
++            self.wall_list.append(wall)
++
++        self.physics_engine = arcade.PhysicsEnginePlatformer(
++            self.player,
++            walls=self.wall_list,
++            gravity_constant=GRAVITY
++        )
++        self.camera = arcade.camera.Camera2D()
++
++        self.score_text = arcade.Text(
++            f"Счёт: {self.score}", 20, SCREEN_HEIGHT - 40,
++            arcade.color.WHITE, 24, anchor_x="left"
++        )
++
++        self.music = None
++        self.music_player = None
++        music_path = os.path.join(self.base_dir, "assets", "music", "game_music.mp3")
++        if os.path.exists(music_path):
++            try:
++                self.music = arcade.load_sound(music_path)
++                self.music_player = arcade.play_sound(self.music, 0.3, True)
++            except:
++                pass
++
++    def update_animation(self, delta_time):
++        self.animation_timer += delta_time
++        if self.animation_timer > 0.1:
++            self.animation_timer = 0
++            self.animation_frame += 1
++            if self.animation_frame >= len(self.animations[self.current_animation]):
++                if self.current_animation == "jump" and self.physics_engine.can_jump():
++                    self.animation_frame = len(self.animations["jump"]) - 1
++                else:
++                    self.animation_frame = 0
++            self.player.texture = self.animations[self.current_animation][self.animation_frame]
++
++    def on_draw(self):
++        self.clear()
++
++        camera_x = self.player.center_x
++
++        for layer in self.background_layers:
++            offset_x = -(camera_x * layer['speed']) % layer['width']
++
++            arcade.draw_texture_rect(
++                layer['texture'],
++                arcade.XYWH(offset_x + layer['width'] / 2, SCREEN_HEIGHT / 2,
++                            layer['width'], layer['height'])
++            )
++            arcade.draw_texture_rect(
++                layer['texture'],
++                arcade.XYWH(offset_x - layer['width'] / 2, SCREEN_HEIGHT / 2,
++                            layer['width'], layer['height'])
++            )
++
++        self.camera.use()
++        self.wall_list.draw()
++        self.player_list.draw()
++
++        self.score_text.text = f"Счёт: {self.score}"
++        self.score_text.draw()
++
++        if self.paused:
++            arcade.draw_rect_filled(
++                arcade.XYWH(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2,
++                            SCREEN_WIDTH * 0.5, SCREEN_HEIGHT * 0.45),
++                (0, 0, 0, 220)
++            )
++
++            self.pause_title.draw()
++
++            btn_width = 450
++            btn_height = 70
++
++            settings_hover = (SCREEN_WIDTH // 2 - btn_width // 2 < self.mouse_x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                              SCREEN_HEIGHT // 2 - btn_height // 2 - 10 < self.mouse_y < SCREEN_HEIGHT // 2 + btn_height // 2 - 10)
++            exit_hover = (SCREEN_WIDTH // 2 - btn_width // 2 < self.mouse_x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                          SCREEN_HEIGHT // 2 - btn_height // 2 - 70 < self.mouse_y < SCREEN_HEIGHT // 2 + btn_height // 2 - 70)
++
++            settings_color = arcade.color.YELLOW if settings_hover or self.pause_selection == 0 else arcade.color.WHITE
++            arcade.draw_rect_filled(
++                arcade.XYWH(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 10, btn_width, btn_height),
++                (80, 80, 80, 180)
++            )
++            self.settings_text.color = settings_color
++            self.settings_text.draw()
++
++            exit_color = arcade.color.YELLOW if exit_hover or self.pause_selection == 1 else arcade.color.WHITE
++            arcade.draw_rect_filled(
++                arcade.XYWH(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 70, btn_width, btn_height),
++                (80, 80, 80, 180)
++            )
++            self.exit_text.color = exit_color
++            self.exit_text.draw()
++
++    def on_update(self, delta_time):
++        if not self.paused:
++            self.physics_engine.update()
++            self.update_animation(delta_time)
++
++            if self.physics_engine.can_jump():
++                self.current_animation = "walk" if abs(self.player.change_x) > 0.5 else "idle"
++            else:
++                self.current_animation = "jump"
++
++            camera_x = max(0, min(self.player.center_x - SCREEN_WIDTH / 2, 3000 - SCREEN_WIDTH))
++            camera_y = max(0, min(self.player.center_y - SCREEN_HEIGHT / 2, 500 - SCREEN_HEIGHT))
++            self.camera.position = (camera_x + SCREEN_WIDTH / 2, camera_y + SCREEN_HEIGHT / 2)
++
++    def on_key_press(self, key, modifiers):
++        if self.paused:
++            if key == arcade.key.ESCAPE:
++                self.paused = False
++                return
++            elif key == arcade.key.UP or key == arcade.key.W:
++                self.pause_selection = 0
++            elif key == arcade.key.DOWN or key == arcade.key.S:
++                self.pause_selection = 1
++            elif key == arcade.key.ENTER or key == arcade.key.SPACE:
++                if self.pause_selection == 0:
++                    self.toggle_game_music()
++                else:
++                    self.save_and_exit()
++                return
++            return
++
++        if key == arcade.key.ESCAPE:
++            self.paused = True
++            return
++        elif key in (arcade.key.UP, arcade.key.W, arcade.key.SPACE) and self.physics_engine.can_jump():
++            self.player.change_y = 25
++        elif key in (arcade.key.LEFT, arcade.key.A):
++            self.player.change_x = -PLAYER_MOVEMENT_SPEED
++        elif key in (arcade.key.RIGHT, arcade.key.D):
++            self.player.change_x = PLAYER_MOVEMENT_SPEED
++        elif key == arcade.key.S:
++            self.current_animation = "slash"
++            self.animation_frame = 0
++
++    def on_key_release(self, key, modifiers):
++        if key in (arcade.key.LEFT, arcade.key.A, arcade.key.RIGHT, arcade.key.D):
++            self.player.change_x = 0
++
++    def on_mouse_motion(self, x, y, dx, dy):
++        self.mouse_x = x
++        self.mouse_y = y
++
++        if self.paused:
++            btn_width = 450
++            btn_height = 70
++
++            if (SCREEN_WIDTH // 2 - btn_width // 2 < x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                    SCREEN_HEIGHT // 2 - btn_height // 2 - 10 < y < SCREEN_HEIGHT // 2 + btn_height // 2 - 10):
++                self.pause_selection = 0
++            elif (SCREEN_WIDTH // 2 - btn_width // 2 < x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                  SCREEN_HEIGHT // 2 - btn_height // 2 - 70 < y < SCREEN_HEIGHT // 2 + btn_height // 2 - 70):
++                self.pause_selection = 1
++
++    def on_mouse_press(self, x, y, button, modifiers):
++        if self.paused:
++            btn_width = 450
++            btn_height = 70
++
++            if (SCREEN_WIDTH // 2 - btn_width // 2 < x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                    SCREEN_HEIGHT // 2 - btn_height // 2 - 10 < y < SCREEN_HEIGHT // 2 + btn_height // 2 - 10):
++                self.toggle_game_music()
++
++            elif (SCREEN_WIDTH // 2 - btn_width // 2 < x < SCREEN_WIDTH // 2 + btn_width // 2 and
++                  SCREEN_HEIGHT // 2 - btn_height // 2 - 70 < y < SCREEN_HEIGHT // 2 + btn_height // 2 - 70):
++                self.save_and_exit()
++
++    def toggle_game_music(self):
++        self.music_playing = not self.music_playing
++        if self.music and self.music_player:
++            arcade.stop_sound(self.music_player)
++            if self.music_playing:
++                self.music_player = arcade.play_sound(self.music, 0.3, True)
++
++        self.settings_text.text = "🎵 Музыка: ВКЛ" if self.music_playing else "🎵 Музыка: ВЫКЛ"
++        self.settings_text.color = arcade.color.YELLOW if self.music_playing else arcade.color.RED
++
++    def save_and_exit(self):
++        users_file = os.path.join(self.base_dir, "users.json")
++        try:
++            users = {}
++            if os.path.exists(users_file):
++                with open(users_file, "r", encoding="utf-8") as f:
++                    users = json.load(f)
++            if self.player_name in users:
++                users[self.player_name]["score"] = users[self.player_name].get("score", 0) + self.score
++                users[self.player_name]["games"] = users[self.player_name].get("games", 0) + 1
++            else:
++                users[self.player_name] = {"score": self.score, "games": 1}
++            with open(users_file, "w", encoding="utf-8") as f:
++                json.dump(users, f, indent=2, ensure_ascii=False)
++        except:
++            pass
++        if self.music_player:
++            arcade.stop_sound(self.music_player)
++        self.close()
++
++
++def stop_menu_music():
++    global menu_music_playing, menu_stop_flag
++    menu_music_playing = False
++    menu_stop_flag.set()
++    if sys.platform == "win32":
++        try:
++            import winsound
++            winsound.PlaySound(None, winsound.SND_PURGE)
++        except:
++            pass
++
++
++def start_menu_music(music_file):
++    global menu_music_playing, menu_music_thread, menu_stop_flag
++
++    stop_menu_music()
++
++    menu_music_playing = True
++    menu_stop_flag.clear()
++
++    def music_loop():
++        if sys.platform == "win32":
++            import winsound
++            winsound.PlaySound(music_file, winsound.SND_FILENAME | winsound.SND_LOOP | winsound.SND_ASYNC)
++            while not menu_stop_flag.is_set():
++                time.sleep(0.1)
++
++    menu_music_thread = threading.Thread(target=music_loop, daemon=True)
++    menu_music_thread.start()
++
+ 
+ class ClickBait:
+     def __init__(self):
+@@ -22,7 +383,7 @@
+         self.canvas = tk.Canvas(self.root, bg='black')
+         self.canvas.pack(fill=tk.BOTH, expand=True)
+ 
+-        self.users_file = "users.json"
++        self.users_file = os.path.join(self.base_dir, "users.json")
+         self.stars, self.particles = [], []
+         self.current_user = None
+         self.buttons = []
+@@ -35,50 +396,20 @@
+ 
+     def load_music(self):
+         self.music_file = None
+-        for name in ["bg_music.wav", "music.wav", "bg_music.mp3"]:
++        for name in ["menu_music.mp3", "bg_music.mp3", "music.mp3"]:
+             path = os.path.join(self.music_dir, name)
+             if os.path.exists(path):
+                 self.music_file = path
+-                self.start_music()
++                start_menu_music(self.music_file)
+                 return
+-        print("Добавьте bg_music.wav в assets/music/")
+-
+-    def start_music(self):
+-        if self.music_thread and self.music_thread.is_alive():
+-            self.stop_flag.set()
+-            time.sleep(0.1)
+-
+-        self.stop_flag.clear()
+-        if self.music_playing:
+-            self.music_thread = threading.Thread(target=self.music_loop, daemon=True)
+-            self.music_thread.start()
+-
+-    def music_loop(self):
+-        if not self.music_file or not self.music_playing:
+-            return
+ 
+-        try:
+-            if sys.platform == "win32":
+-                import winsound
+-                winsound.PlaySound(self.music_file,
+-                                   winsound.SND_FILENAME | winsound.SND_LOOP | winsound.SND_ASYNC)
+-                while not self.stop_flag.is_set():
+-                    time.sleep(0.1)
+-        except:
+-            pass
+-
+     def toggle_music(self):
+         self.music_playing = not self.music_playing
+         if self.music_playing:
+-            self.start_music()
++            if self.music_file:
++                start_menu_music(self.music_file)
+         else:
+-            self.stop_flag.set()
+-            if sys.platform == "win32":
+-                try:
+-                    import winsound
+-                    winsound.PlaySound(None, winsound.SND_PURGE)
+-                except:
+-                    pass
++            stop_menu_music()
+ 
+     def create_stars(self):
+         w, h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+@@ -112,8 +443,6 @@
+         })
+ 
+     def explode_star(self, star):
+-        """Взрыв звезды с частицами"""
+-        # Создаём частицы при взрыве
+         for _ in range(12):
+             angle = random.uniform(0, 2 * math.pi)
+             speed = random.uniform(1, 3)
+@@ -129,12 +458,10 @@
+                 'dx': dx, 'dy': dy, 'life': random.randint(20, 40), 'size': size
+             })
+ 
+-        # Удаляем звезду
+         self.canvas.delete(star['id'])
+         self.canvas.delete(star['trail'])
+         self.stars.remove(star)
+ 
+-        # Создаём новую звезду сверху
+         w = self.root.winfo_screenwidth()
+         self.add_star(random.randint(0, w), random.randint(-100, -30))
+ 
+@@ -154,8 +481,7 @@
+ 
+         self.canvas.coords(star['id'], *points)
+ 
+-        # Взрыв когда звезда близко к низу экрана
+-        if star['y'] > self.root.winfo_screenheight() - 30:  # Ближе к низу
++        if star['y'] > self.root.winfo_screenheight() - 30:
+             self.explode_star(star)
+ 
+     def animate(self):
+@@ -214,19 +540,22 @@
+         self.nick_entry.bind('<Return>', lambda e: self.enter_game())
+ 
+     def enter_game(self):
+-        if nick := self.nick_entry.get().strip():
++        nick = self.nick_entry.get().strip()
++        if nick:
+             try:
+-                users = json.load(open(self.users_file)) if os.path.exists(self.users_file) else {}
++                users = {}
++                if os.path.exists(self.users_file):
++                    with open(self.users_file, 'r', encoding='utf-8') as f:
++                        users = json.load(f)
+                 users[nick] = users.get(nick, {'score': 0, 'games': 0})
+-                json.dump(users, open(self.users_file, 'w'), indent=2)
++                with open(self.users_file, 'w', encoding='utf-8') as f:
++                    json.dump(users, f, indent=2, ensure_ascii=False)
+                 self.current_user = nick
+-
+-                # УДАЛЯЕМ поле ввода и кнопку "Войти"
+                 self.nick_entry.destroy()
+                 self.show_menu()
+-
+             except:
+-                json.dump({nick: {'score': 0, 'games': 0}}, open(self.users_file, 'w'), indent=2)
++                with open(self.users_file, 'w', encoding='utf-8') as f:
++                    json.dump({nick: {'score': 0, 'games': 0}}, f, indent=2, ensure_ascii=False)
+                 self.current_user = nick
+                 self.nick_entry.destroy()
+                 self.show_menu()
+@@ -247,7 +576,7 @@
+         btn_y = cy + 10
+ 
+         btn = tk.Button(self.root, text='🎮 Играть', bg='#666', fg='white', bd=2, font=('Arial', 16),
+-                        command=self.show_game_info, width=15, height=2)
++                        command=self.start_game, width=15, height=2)
+         btn.place(relx=0.35, y=btn_y, anchor='center')
+         self.buttons.append(btn)
+ 
+@@ -261,8 +590,14 @@
+         btn.place(relx=0.5, y=cy + 100, anchor='center')
+         self.buttons.append(btn)
+ 
+-    def show_game_info(self):
+-        messagebox.showinfo('Игра', 'Игра в разработке!')
++    def start_game(self):
++        user = self.current_user
++        stop_menu_music()
++        self.root.destroy()
++
++        game = GameView(player_name=user)
++        game.setup()
++        arcade.run()
+ 
+     def open_music_settings(self):
+         self.clear_ui()

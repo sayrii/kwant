@@ -1,0 +1,87 @@
+{
+  "в": {
+    "score": 0,
+    "games": 0
+  },
+  "d": {
+    "score": 0,
+    "games": 0
+  },
+  "a": {
+    "score": 0,
+    "games": 0
+  },
+  "вф": {
+    "total_clicks": 0,
+    "right_zone_unlocked": false,
+    "games": 5,
+    "score": 0,
+    "button_0_unlocked": true,
+    "button_1_unlocked": false,
+    "button_2_unlocked": false,
+    "button_3_unlocked": false,
+    "button_4_unlocked": false,
+    "button_5_unlocked": false,
+    "button_6_unlocked": false,
+    "button_7_unlocked": false,
+    "button_8_unlocked": false,
+    "button_9_unlocked": false,
+    "button_10_unlocked": false,
+    "button_11_unlocked": false
+  },
+  "da": {
+    "total_clicks": 0,
+    "right_zone_unlocked": false,
+    "games": 10,
+    "score": 0,
+    "button_0_unlocked": true,
+    "button_1_unlocked": false,
+    "button_2_unlocked": false,
+    "button_3_unlocked": false,
+    "button_4_unlocked": false,
+    "button_5_unlocked": false,
+    "button_6_unlocked": false,
+    "button_7_unlocked": false,
+    "button_8_unlocked": false,
+    "button_9_unlocked": false,
+    "button_10_unlocked": false,
+    "button_11_unlocked": false
+  },
+  "s": {
+    "score": 0,
+    "games": 0
+  },
+  "adx": {
+    "score": 0,
+    "games": 0,
+    "total_clicks": 0
+  },
+  "kirill": {
+    "total_clicks": 0,
+    "right_zone_unlocked": false,
+    "games": 1,
+    "score": 0,
+    "button_0_unlocked": true,
+    "button_1_unlocked": false,
+    "button_2_unlocked": false,
+    "button_3_unlocked": false,
+    "button_4_unlocked": false,
+    "button_5_unlocked": false,
+    "button_6_unlocked": false,
+    "button_7_unlocked": false,
+    "button_8_unlocked": false,
+    "button_9_unlocked": false,
+    "button_10_unlocked": false,
+    "button_11_unlocked": false
+  },
+  "de": {
+    "score": 0,
+    "games": 0,
+    "total_clicks": 0
+  },
+  "еу": {
+    "score": 0,
+    "games": 0,
+    "total_clicks": 0
+  }
+}

@@ -1,0 +1,124 @@
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"7d31668b-b58b-4c8a-bfd4-6b9f78d99842\" name=\"Changes\" comment=\"menu, created by Kirill\">\r\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/workspace.xml\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"Python Script\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <excluded-from-favorite>\r\n      <branch-storage>\r\n        <map>\r\n          <entry type=\"LOCAL\">\r\n            <value>\r\n              <list>\r\n                <branch-info repo=\"$PROJECT_DIR$\" source=\"master\" />\r\n              </list>\r\n            </value>\r\n          </entry>\r\n        </map>\r\n      </branch-storage>\r\n    </excluded-from-favorite>\r\n    <branch-grouping />\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 3\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"38GCbx5hkZaCbm35WSWKhotRlVu\" />\r\n  <component name=\"ProjectLevelVcsManager\" settingsEditedManually=\"true\" />\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;Python.proekt.executor&quot;: &quot;Run&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\r\n    &quot;git-widget-placeholder&quot;: &quot;menu&quot;,\r\n    &quot;last_opened_file_path&quot;: &quot;C:/Users/Кирилл/PycharmProjects/PythonProject8/assets/music&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RecentsManager\">\r\n    <key name=\"CopyFile.RECENT_KEYS\">\r\n      <recent name=\"C:\\Users\\Кирилл\\PycharmProjects\\PythonProject8\\assets\\music\" />\r\n    </key>\r\n  </component>\r\n  <component name=\"SharedIndexes\">\r\n    <attachedChunks>\r\n      <set>\r\n        <option value=\"bundled-python-sdk-495700d161d3-aa17d162503b-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-243.22562.220\" />\r\n      </set>\r\n    </attachedChunks>\r\n  </component>\r\n  <component name=\"SpellCheckerSettings\" RuntimeDictionaries=\"0\" Folders=\"0\" CustomDictionaries=\"0\" DefaultDictionary=\"application-level\" UseSingleDictionary=\"true\" transferred=\"true\" />\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"7d31668b-b58b-4c8a-bfd4-6b9f78d99842\" name=\"Changes\" comment=\"\" />\r\n      <created>1768416595590</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1768416595590</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"menu, created by Kirill\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1768416852574</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1768416852574</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"2\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State>\r\n              <option name=\"FILTERS\">\r\n                <map>\r\n                  <entry key=\"branch\">\r\n                    <value>\r\n                      <list>\r\n                        <option value=\"menu\" />\r\n                      </list>\r\n                    </value>\r\n                  </entry>\r\n                </map>\r\n              </option>\r\n            </State>\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"menu, created by Kirill\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"menu, created by Kirill\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision b99a5db11d1efb8b33956ffcfa6f8a39c4a2ab73)
++++ b/.idea/workspace.xml	(date 1769455326624)
+@@ -5,7 +5,15 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="7d31668b-b58b-4c8a-bfd4-6b9f78d99842" name="Changes" comment="menu, created by Kirill">
++      <change afterPath="$PROJECT_DIR$/assets/backgrounds/layer1.png" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/assets/backgrounds/layer2.png" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/assets/backgrounds/layer3.png" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/assets/music/game_music.mp3" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/assets/sprites/characters.png" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/assets/music/bg_music.wav" beforeDir="false" afterPath="$PROJECT_DIR$/assets/music/menu_music.mp3" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/proekt.py" beforeDir="false" afterPath="$PROJECT_DIR$/proekt.py" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/users.json" beforeDir="false" afterPath="$PROJECT_DIR$/users.json" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -36,6 +44,21 @@
+     <branch-grouping />
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
++  <component name="GitHubPullRequestSearchHistory">{
++  &quot;lastFilter&quot;: {
++    &quot;state&quot;: &quot;OPEN&quot;,
++    &quot;assignee&quot;: &quot;sayrii&quot;
++  }
++}</component>
++  <component name="GithubPullRequestsUISettings">{
++  &quot;selectedUrlAndAccountId&quot;: {
++    &quot;url&quot;: &quot;https://github.com/sayrii/kwant.git&quot;,
++    &quot;accountId&quot;: &quot;ebaf084a-a745-4a46-89c4-dc2b6f476eae&quot;
++  }
++}</component>
++  <component name="ProblemsViewState">
++    <option name="selectedTabId" value="CurrentFile" />
++  </component>
+   <component name="ProjectColorInfo">{
+   &quot;associatedIndex&quot;: 3
+ }</component>
+@@ -45,19 +68,27 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent">{
+-  &quot;keyToString&quot;: {
+-    &quot;Python.proekt.executor&quot;: &quot;Run&quot;,
+-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+-    &quot;git-widget-placeholder&quot;: &quot;menu&quot;,
+-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Кирилл/PycharmProjects/PythonProject8/assets/music&quot;
++  <component name="PropertiesComponent"><![CDATA[{
++  "keyToString": {
++    "Python.proekt.executor": "Run",
++    "RunOnceActivity.ShowReadmeOnStart": "true",
++    "RunOnceActivity.git.unshallow": "true",
++    "git-widget-placeholder": "main",
++    "last_opened_file_path": "C:/Users/Кирилл/PycharmProjects/PythonProject8/assets/sprites",
++    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+   }
+-}</component>
++}]]></component>
+   <component name="RecentsManager">
+     <key name="CopyFile.RECENT_KEYS">
++      <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8\assets\sprites" />
+       <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8\assets\music" />
+     </key>
++    <key name="MoveFile.RECENT_KEYS">
++      <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8" />
++      <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8\assets\backgrounds" />
++      <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8\assets" />
++      <recent name="C:\Users\Кирилл\PycharmProjects\PythonProject8\assets\maps" />
++    </key>
+   </component>
+   <component name="SharedIndexes">
+     <attachedChunks>
+@@ -97,7 +128,7 @@
+                   <entry key="branch">
+                     <value>
+                       <list>
+-                        <option value="menu" />
++                        <option value="main" />
+                       </list>
+                     </value>
+                   </entry>
+Index: users.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\r\n  \"d\": {\r\n    \"score\": 0,\r\n    \"games\": 0\r\n  },\r\n  \"da\": {\r\n    \"score\": 0,\r\n    \"games\": 0\r\n  },\r\n  \"\\u0432\\u0444\": {\r\n    \"score\": 0,\r\n    \"games\": 0\r\n  }\r\n}
+===================================================================
+diff --git a/users.json b/users.json
+--- a/users.json	(revision b99a5db11d1efb8b33956ffcfa6f8a39c4a2ab73)
++++ b/users.json	(date 1769459674839)
+@@ -5,9 +5,21 @@
+   },
+   "da": {
+     "score": 0,
++    "games": 1
++  },
++  "вф": {
++    "score": 0,
++    "games": 1
++  },
++  "sda": {
++    "score": 0,
+     "games": 0
+   },
+-  "\u0432\u0444": {
++  "в": {
++    "score": 0,
++    "games": 0
++  },
++  "ву": {
+     "score": 0,
+     "games": 0
+   }
